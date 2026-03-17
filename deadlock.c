@@ -1,0 +1,65 @@
+// deadlock.c
+#include <stdio.h>
+
+int main() {
+    int n, m, i, j, k;
+    printf("Enter processes and resources: ");
+    scanf("%d%d", &n, &m);
+
+    int alloc[n][m], max[n][m], avail[m], need[n][m];
+    int finish[n], safeSeq[n];
+
+    printf("Enter Allocation Matrix:\n");
+    for(i=0;i<n;i++)
+        for(j=0;j<m;j++)
+            scanf("%d",&alloc[i][j]);
+
+    printf("Enter Max Matrix:\n");
+    for(i=0;i<n;i++)
+        for(j=0;j<m;j++)
+            scanf("%d",&max[i][j]);
+
+    printf("Enter Available Resources:\n");
+    for(i=0;i<m;i++)
+        scanf("%d",&avail[i]);
+
+    for(i=0;i<n;i++)
+        for(j=0;j<m;j++)
+            need[i][j]=max[i][j]-alloc[i][j];
+
+    for(i=0;i<n;i++)
+        finish[i]=0;
+
+    int count=0;
+    while(count<n) {
+        for(i=0;i<n;i++) {
+            if(finish[i]==0) {
+                int flag=0;
+                for(j=0;j<m;j++) {
+                    if(need[i][j]>avail[j]) {
+                        flag=1;
+                        break;
+                    }
+                }
+
+                if(flag==0) {
+                    for(k=0;k<m;k++)
+                        avail[k]+=alloc[i][k];
+
+                    safeSeq[count++]=i;
+                    finish[i]=1;
+                }
+            }
+        }
+    }
+
+    if(count==n) {
+        printf("System is in SAFE state\nSequence: ");
+        for(i=0;i<n;i++)
+            printf("P%d ", safeSeq[i]);
+    } else {
+        printf("Deadlock detected!\n");
+    }
+
+    return 0;
+}
